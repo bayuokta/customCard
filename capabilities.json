@@ -1,0 +1,72 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Main value",
+            "name": "value",
+            "kind": "Measure"
+        },
+        {
+            "displayName": "Delta",
+            "name": "delta",
+            "kind": "Measure"
+        }
+    ],
+    "objects": {
+        "text": {
+            "displayName": "Text",
+            "properties": {
+                "titleText": { "type": { "text": true } },
+                "titleFontSize": { "type": { "formatting": { "fontSize": true } } },
+                "titleFontColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "titleFontFamily": { "type": { "formatting": { "fontFamily": true } } },
+                "subtitleText": { "type": { "text": true } },
+                "subtitleFontSize": { "type": { "formatting": { "fontSize": true } } },
+                "subtitleFontColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "subtitleFontFamily": { "type": { "formatting": { "fontFamily": true } } },
+                "valueFontSize": { "type": { "formatting": { "fontSize": true } } },
+                "valueFontColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "valueFontFamily": { "type": { "formatting": { "fontFamily": true } } }
+            }
+        },
+        "badge": {
+            "displayName": "Badge",
+            "properties": {
+                "backgroundColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "textColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "cornerRadius": { "type": { "numeric": true } },
+                "fontSize": { "type": { "formatting": { "fontSize": true } } },
+                "fontFamily": { "type": { "formatting": { "fontFamily": true } } },
+                "padding": { "type": { "numeric": true } }
+            }
+        },
+        "cardStyle": {
+            "displayName": "Card style",
+            "properties": {
+                "backgroundColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "accentColor": { "type": { "fill": { "solid": { "color": true } } } },
+                "accentHeight": { "type": { "numeric": true } },
+                "cornerRadius": { "type": { "numeric": true } },
+                "showAccentBar": { "type": { "bool": true } }
+            }
+        }
+    },
+    "dataViewMappings": [
+        {
+            "conditions": [
+                {
+                    "value": { "max": 1 },
+                    "delta": { "max": 1 }
+                }
+            ],
+            "categorical": {
+                "values": {
+                    "select": [
+                        { "bind": { "to": "value" } },
+                        { "bind": { "to": "delta" } }
+                    ]
+                }
+            }
+        }
+    ],
+    "privileges": []
+}
