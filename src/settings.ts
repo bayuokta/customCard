@@ -97,10 +97,14 @@ class CardStyleSettings extends FormattingSettingsCard {
     accentHeight = new formattingSettings.NumUpDown({ name: "accentHeight", displayName: "Accent bar height", value: 4 });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Corner radius", value: 8 });
     showAccentBar = new formattingSettings.ToggleSwitch({ name: "showAccentBar", displayName: "Show accent bar", value: true });
+    showBorder = new formattingSettings.ToggleSwitch({ name: "showBorder", displayName: "Show border", value: true });
 
     name = "cardStyle";
     displayName = "Card style";
-    slices: Array<FormattingSettingsSlice> = [this.backgroundColor, this.accentColor, this.accentHeight, this.cornerRadius, this.showAccentBar];
+    slices: Array<FormattingSettingsSlice> = [
+        this.backgroundColor, this.accentColor, this.accentHeight, this.cornerRadius,
+        this.showAccentBar, this.showBorder
+    ];
 
     constructor() {
         super();
