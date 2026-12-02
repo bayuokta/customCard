@@ -136,8 +136,6 @@ export class Visual implements IVisual {
         );
 
         style.setProperty("--card-background", cardBackground);
-        style.setProperty("--card-frame-color", cardStyleCard.showBorder.value ? accentColor : cardBackground);
-        style.setProperty("--card-border-width", cardStyleCard.showBorder.value ? "1px" : "0");
         style.setProperty("--card-radius", `${Math.max(0, cardStyleCard.cornerRadius.value)}px`);
         style.setProperty("--accent-height", `${Math.max(0, cardStyleCard.accentHeight.value)}px`);
         style.setProperty("--accent-color", accentColor);

@@ -93,17 +93,15 @@ class BadgeCardSettings extends FormattingSettingsCard {
 // Card style controls the surface, top accent, and outer rounding.
 class CardStyleSettings extends FormattingSettingsCard {
     backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Background color", value: { value: "#FFFFFF" } });
-    accentColor = new formattingSettings.ColorPicker({ name: "accentColor", displayName: "Accent bar color", value: { value: "#1F4E96" } });
-    accentHeight = new formattingSettings.NumUpDown({ name: "accentHeight", displayName: "Accent bar height", value: 4 });
+    accentColor = new formattingSettings.ColorPicker({ name: "accentColor", displayName: "Accent bar color", value: { value: "#154D93" } });
+    accentHeight = new formattingSettings.NumUpDown({ name: "accentHeight", displayName: "Accent bar height", value: 6 });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Corner radius", value: 8 });
     showAccentBar = new formattingSettings.ToggleSwitch({ name: "showAccentBar", displayName: "Show accent bar", value: true });
-    showBorder = new formattingSettings.ToggleSwitch({ name: "showBorder", displayName: "Show border", value: true });
 
     name = "cardStyle";
     displayName = "Card style";
     slices: Array<FormattingSettingsSlice> = [
-        this.backgroundColor, this.accentColor, this.accentHeight, this.cornerRadius,
-        this.showAccentBar, this.showBorder
+        this.backgroundColor, this.accentColor, this.accentHeight, this.cornerRadius, this.showAccentBar
     ];
 
     constructor() {
