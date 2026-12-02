@@ -1,0 +1,113 @@
+# Custom KPI Card — Power BI Custom Visual
+
+A responsive single-value KPI card for Power BI. It shows a main measure, an optional delta badge, and two configurable labels, all built from DOM nodes so every report label stays inert text.
+
+- **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
+- **Visual class:** `Visual`
+- **API version:** `5.11.1`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.0.0.0.pbiviz`
+
+## Features
+
+- Main measure is formatted with the measure's own Power BI format string (display units, decimals, culture).
+- Blank or null measures render as `-` instead of an empty card.
+- Delta badge with optional conditional formatting (`fx`) for background and text color.
+- Fully responsive layout: font sizes are capped with CSS container query units (`cqi`), so the card scales with the visual instead of clipping.
+- Format pane built with the modern formatting model (`powerbi-visuals-utils-formattingmodel`), so defaults and property names stay in sync with `capabilities.json`.
+- Renders with `textContent` only — no `innerHTML` — so custom labels cannot inject markup.
+
+## Requirements
+
+- Node.js **>= 20.19.0** (required by `powerbi-visuals-tools` 7.2.1)
+- Power BI Desktop or the Power BI service (developer mode for the dev visual)
+- For `npm start`: a trusted localhost certificate (`npx pbiviz install-cert`)
+
+## Getting started
+
+```bash
+npm install
+```
+
+### Development
+
+```bash
+npm run start
+```
+
+`pbiviz start` serves the visual locally. Enable **Developer visual** in the Power BI service (or use the dev visual in Desktop) and add it to a report. The dev server is for local development only — do not expose it on a network.
+
+### Package for Power BI
+
+```bash
+npm run package
+```
+
+The packaged visual is written to `dist/`. Import it with **Visualizations → … → Import a visual from a file**.
+
+### Other scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run start` | Run the local dev server (`pbiviz start`) |
+| `npm run package` | Build and package the `.pbiviz` |
+| `npm run lint` | ESLint with `eslint-plugin-powerbi-visuals` rules |
+| `npm run typecheck` | `tsc --noEmit` type check |
+| `npm run audit:prod` | Audit production dependencies only |
+
+## Using the visual
+
+### Data roles
+
+| Role | Kind | Behavior |
+| --- | --- | --- |
+| **Main value** (`value`) | Measure | Rendered large. Uses the column bound to the `value` role, otherwise the first column. |
+| **Delta** (`delta`) | Measure | Rendered in the badge. Uses the column bound to the `delta` role, otherwise the first column that is not the main value. |
+
+Both roles are limited to one measure each (`capabilities.json` → `dataViewMappings`).
+
+### Formatting options
+
+| Card | Property | Notes |
+| --- | --- | --- |
+| **Text** | Title text / font size / color / family | `titleText` defaults to `Total Sales In (M)` |
+| | Subtitle text / font size / color / family | `subtitleText` defaults to `Amount Sales In` |
+| | Value font size / color / family | Applies to the main measure |
+| **Badge** | Background color, text color | Support `fx` conditional formatting |
+| | Corner radius, font size, font family, padding | |
+| **Card style** | Background color | |
+| | Accent bar color | Supports `fx` conditional formatting |
+| | Accent bar height, corner radius | |
+| | Show accent bar | Hides the top accent while keeping the rounded card |
+
+Defaults live in one place: `DefaultSettings` in `src/settings.ts`.
+
+## Project structure
+
+```text
+src/visual.ts        Visual lifecycle, DOM construction, rendering, CSS variable writes
+src/settings.ts      Modern formatting model, conditional-formatting setup, DefaultSettings
+style/visual.less    CSS custom-property contract, container queries, layout
+capabilities.json    Data roles and formatting object/property definitions
+pbiviz.json          Visual metadata (name, GUID, version, entry point, style)
+assets/icon.png      Visual icon
+dist/                Packaged .pbiviz output (git-ignored)
+```
+
+## Rendering notes
+
+- `update()` always calls `renderingStarted` / `renderingFinished` and reports failures through `renderingFailed`.
+- All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
+- `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
+- The badge's sign-based palette (red / green / neutral) only applies when the badge color setting is empty. Because the setting has a non-empty default (`#FADBD8` / `#8B1E1E`), a positive delta shows the default red until the color is changed in the format pane or overridden with an `fx` rule. This is intentional current behavior, not a bug to "fix" silently.
+
+## Dependency notes
+
+- `d3` is not used and was removed from the project.
+- `powerbi-visuals-tools` is pinned to `7.2.1` so the build is reproducible; the same version is used by `npm run package`.
+- `npm run audit:prod` reports **0 vulnerabilities** for production dependencies.
+- `npm audit` (including dev dependencies) reports advisories inside the `pbiviz` dev server chain (`websocket-driver` via `sockjs` / `webpack-dev-server`). No patched upstream release exists in `7.2.1`, the code never ships in the `.pbiviz`, and the dev server must stay bound to localhost.
+- `tsconfig.json` does not emit declarations; the visual is not consumed as a library.
+
+## License
+
+MIT

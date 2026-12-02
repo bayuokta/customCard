@@ -44,19 +44,31 @@ function enableConditionalFormatting(slice: formattingSettings.ColorPicker): voi
     slice.instanceKind = powerbi.VisualEnumerationInstanceKinds.ConstantOrRule;
 }
 
+// Single source of truth for defaults shared by the format pane and the renderer.
+export const DefaultSettings = {
+    titleFontColor: "#333333",
+    subtitleFontColor: "#777777",
+    valueFontColor: "#262626",
+    accentColor: "#154D93",
+    cardBackground: "#FFFFFF",
+    badgeBackground: "#FADBD8",
+    badgeTextColor: "#8B1E1E",
+    fontFamily: "Segoe UI",
+} as const;
+
 // Text properties control the title, subtitle, and main measure independently.
 class TextCardSettings extends FormattingSettingsCard {
     titleText = new formattingSettings.TextInput({ name: "titleText", displayName: "Title text", value: "Total Sales In (M)", placeholder: "Enter a title" });
     titleFontSize = new formattingSettings.NumUpDown({ name: "titleFontSize", displayName: "Title font size", value: 14 });
-    titleFontColor = new formattingSettings.ColorPicker({ name: "titleFontColor", displayName: "Title font color", value: { value: "#333333" } });
-    titleFontFamily = new formattingSettings.FontPicker({ name: "titleFontFamily", displayName: "Title font family", value: "Segoe UI" });
+    titleFontColor = new formattingSettings.ColorPicker({ name: "titleFontColor", displayName: "Title font color", value: { value: DefaultSettings.titleFontColor } });
+    titleFontFamily = new formattingSettings.FontPicker({ name: "titleFontFamily", displayName: "Title font family", value: DefaultSettings.fontFamily });
     subtitleText = new formattingSettings.TextInput({ name: "subtitleText", displayName: "Subtitle text", value: "Amount Sales In", placeholder: "Enter a subtitle" });
     subtitleFontSize = new formattingSettings.NumUpDown({ name: "subtitleFontSize", displayName: "Subtitle font size", value: 11 });
-    subtitleFontColor = new formattingSettings.ColorPicker({ name: "subtitleFontColor", displayName: "Subtitle font color", value: { value: "#777777" } });
-    subtitleFontFamily = new formattingSettings.FontPicker({ name: "subtitleFontFamily", displayName: "Subtitle font family", value: "Segoe UI" });
+    subtitleFontColor = new formattingSettings.ColorPicker({ name: "subtitleFontColor", displayName: "Subtitle font color", value: { value: DefaultSettings.subtitleFontColor } });
+    subtitleFontFamily = new formattingSettings.FontPicker({ name: "subtitleFontFamily", displayName: "Subtitle font family", value: DefaultSettings.fontFamily });
     valueFontSize = new formattingSettings.NumUpDown({ name: "valueFontSize", displayName: "Value font size", value: 26 });
-    valueFontColor = new formattingSettings.ColorPicker({ name: "valueFontColor", displayName: "Value font color", value: { value: "#262626" } });
-    valueFontFamily = new formattingSettings.FontPicker({ name: "valueFontFamily", displayName: "Value font family", value: "Segoe UI" });
+    valueFontColor = new formattingSettings.ColorPicker({ name: "valueFontColor", displayName: "Value font color", value: { value: DefaultSettings.valueFontColor } });
+    valueFontFamily = new formattingSettings.FontPicker({ name: "valueFontFamily", displayName: "Value font family", value: DefaultSettings.fontFamily });
 
     name = "text";
     displayName = "Text";
@@ -69,11 +81,11 @@ class TextCardSettings extends FormattingSettingsCard {
 
 // Badge colors support both conditional rules and a constant color selection.
 class BadgeCardSettings extends FormattingSettingsCard {
-    backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Badge background color", value: { value: "#FADBD8" } });
-    textColor = new formattingSettings.ColorPicker({ name: "textColor", displayName: "Badge text color", value: { value: "#8B1E1E" } });
+    backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Badge background color", value: { value: DefaultSettings.badgeBackground } });
+    textColor = new formattingSettings.ColorPicker({ name: "textColor", displayName: "Badge text color", value: { value: DefaultSettings.badgeTextColor } });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Badge corner radius", value: 4 });
     fontSize = new formattingSettings.NumUpDown({ name: "fontSize", displayName: "Badge font size", value: 12 });
-    fontFamily = new formattingSettings.FontPicker({ name: "fontFamily", displayName: "Badge font family", value: "Segoe UI" });
+    fontFamily = new formattingSettings.FontPicker({ name: "fontFamily", displayName: "Badge font family", value: DefaultSettings.fontFamily });
     padding = new formattingSettings.NumUpDown({ name: "padding", displayName: "Badge padding", value: 4 });
 
     name = "badge";
@@ -92,8 +104,8 @@ class BadgeCardSettings extends FormattingSettingsCard {
 
 // Card style controls the surface, top accent, and outer rounding.
 class CardStyleSettings extends FormattingSettingsCard {
-    backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Background color", value: { value: "#FFFFFF" } });
-    accentColor = new formattingSettings.ColorPicker({ name: "accentColor", displayName: "Accent bar color", value: { value: "#154D93" } });
+    backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Background color", value: { value: DefaultSettings.cardBackground } });
+    accentColor = new formattingSettings.ColorPicker({ name: "accentColor", displayName: "Accent bar color", value: { value: DefaultSettings.accentColor } });
     accentHeight = new formattingSettings.NumUpDown({ name: "accentHeight", displayName: "Accent bar height", value: 6 });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Corner radius", value: 8 });
     showAccentBar = new formattingSettings.ToggleSwitch({ name: "showAccentBar", displayName: "Show accent bar", value: true });

@@ -37,7 +37,14 @@ import IVisual = powerbi.extensibility.visual.IVisual;
 import IVisualEventService = powerbi.extensibility.IVisualEventService;
 import DataViewValueColumn = powerbi.DataViewValueColumn;
 
-import { VisualFormattingSettingsModel } from "./settings";
+import { DefaultSettings, VisualFormattingSettingsModel } from "./settings";
+
+// Badge colors follow the delta sign when no constant or conditional fill is set.
+const BADGE_PALETTE = {
+    negative: { background: DefaultSettings.badgeBackground, text: DefaultSettings.badgeTextColor },
+    positive: { background: "#DDF3E4", text: "#176B37" },
+    neutral: { background: "#E9EDF2", text: "#4A5560" },
+} as const;
 
 // Render a responsive KPI card using DOM nodes so all report text remains inert text.
 export class Visual implements IVisual {
@@ -105,17 +112,16 @@ export class Visual implements IVisual {
             }
 
             const settings = this.formattingSettings;
-            this.renderStyle(dataView);
-            this.title.textContent = settings.textCard.titleText.value || "";
-            this.subtitle.textContent = settings.textCard.subtitleText.value || "";
-
             const measureColumns = dataView?.categorical?.values;
             const valueColumn = measureColumns?.find(column => column.source.roles?.value) ?? measureColumns?.[0];
             const deltaColumn = measureColumns?.find(column => column.source.roles?.delta)
                 ?? measureColumns?.find(column => column !== valueColumn);
 
-            this.value.textContent = this.formatMeasure(valueColumn);
-            this.renderDelta(deltaColumn, dataView);
+            this.renderStyle(dataView, deltaColumn);
+            this.setText(this.title, settings.textCard.titleText.value || "");
+            this.setText(this.subtitle, settings.textCard.subtitleText.value || "");
+            this.setText(this.value, this.formatMeasure(valueColumn));
+            this.renderDelta(deltaColumn);
 
             this.events.renderingFinished(options);
         } catch (error) {
@@ -124,64 +130,98 @@ export class Visual implements IVisual {
     }
 
     // Apply format-pane styles while allowing fx-resolved fills to override defaults.
-    private renderStyle(dataView?: powerbi.DataView): void {
+    private renderStyle(dataView?: powerbi.DataView, deltaColumn?: DataViewValueColumn): void {
         const { textCard, badgeCard, cardStyleCard } = this.formattingSettings;
-        const style = this.card.style;
-        const cardBackground = cardStyleCard.backgroundColor.value.value || "#FFFFFF";
+        const cardBackground = cardStyleCard.backgroundColor.value.value || DefaultSettings.cardBackground;
         const accentColor = this.getResolvedColor(
             dataView,
             "cardStyle",
             "accentColor",
-            cardStyleCard.accentColor.value.value || "#1F4E96"
+            cardStyleCard.accentColor.value.value || DefaultSettings.accentColor
         );
+        this.setStyleVar("--card-background", cardBackground);
+        this.setStyleVar("--card-radius", `${Math.max(0, cardStyleCard.cornerRadius.value)}px`);
+        this.setStyleVar("--accent-height", `${Math.max(0, cardStyleCard.accentHeight.value)}px`);
+        this.setStyleVar("--accent-color", accentColor);
+        this.setHidden(this.accent, !cardStyleCard.showAccentBar.value);
 
-        style.setProperty("--card-background", cardBackground);
-        style.setProperty("--card-radius", `${Math.max(0, cardStyleCard.cornerRadius.value)}px`);
-        style.setProperty("--accent-height", `${Math.max(0, cardStyleCard.accentHeight.value)}px`);
-        style.setProperty("--accent-color", accentColor);
-        this.accent.hidden = !cardStyleCard.showAccentBar.value;
+        this.setStyleVar("--title-font-size", `${Math.max(1, textCard.titleFontSize.value)}px`);
+        this.setStyleVar("--title-color", textCard.titleFontColor.value.value || DefaultSettings.titleFontColor);
+        this.setStyleVar("--title-font-family", textCard.titleFontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--subtitle-font-size", `${Math.max(1, textCard.subtitleFontSize.value)}px`);
+        this.setStyleVar("--subtitle-color", textCard.subtitleFontColor.value.value || DefaultSettings.subtitleFontColor);
+        this.setStyleVar("--subtitle-font-family", textCard.subtitleFontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--value-font-size", `${Math.max(1, textCard.valueFontSize.value)}px`);
+        this.setStyleVar("--value-color", textCard.valueFontColor.value.value || DefaultSettings.valueFontColor);
+        this.setStyleVar("--value-font-family", textCard.valueFontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--badge-radius", `${Math.max(0, badgeCard.cornerRadius.value)}px`);
+        this.setStyleVar("--badge-font-size", `${Math.max(1, badgeCard.fontSize.value)}px`);
+        this.setStyleVar("--badge-font-family", badgeCard.fontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--badge-padding", `${Math.max(0, badgeCard.padding.value)}px`);
 
-        style.setProperty("--title-font-size", `${Math.max(1, textCard.titleFontSize.value)}px`);
-        style.setProperty("--title-color", textCard.titleFontColor.value.value || "#333333");
-        style.setProperty("--title-font-family", textCard.titleFontFamily.value || "Segoe UI");
-        style.setProperty("--subtitle-font-size", `${Math.max(1, textCard.subtitleFontSize.value)}px`);
-        style.setProperty("--subtitle-color", textCard.subtitleFontColor.value.value || "#777777");
-        style.setProperty("--subtitle-font-family", textCard.subtitleFontFamily.value || "Segoe UI");
-        style.setProperty("--value-font-size", `${Math.max(1, textCard.valueFontSize.value)}px`);
-        style.setProperty("--value-color", textCard.valueFontColor.value.value || "#262626");
-        style.setProperty("--value-font-family", textCard.valueFontFamily.value || "Segoe UI");
-        style.setProperty("--badge-radius", `${Math.max(0, badgeCard.cornerRadius.value)}px`);
-        style.setProperty("--badge-font-size", `${Math.max(1, badgeCard.fontSize.value)}px`);
-        style.setProperty("--badge-font-family", badgeCard.fontFamily.value || "Segoe UI");
-        style.setProperty("--badge-padding", `${Math.max(0, badgeCard.padding.value)}px`);
-    }
-
-    // Apply the measure's own format string and use sign-based colors unless fx overrides them.
-    private renderDelta(column?: DataViewValueColumn, dataView?: powerbi.DataView): void {
-        const rawDelta = column?.values?.[0];
-        const hasDelta = rawDelta !== null && rawDelta !== undefined && rawDelta !== "";
-        const numericDelta = hasDelta ? Number(rawDelta) : 0;
-        const direction = Number.isFinite(numericDelta) ? Math.sign(numericDelta) : 0;
-        const settings = this.formattingSettings.badgeCard;
-
-        this.badgeValue.textContent = this.formatMeasure(column);
-        this.badge.setAttribute("aria-label", this.badgeValue.textContent);
-
-        const defaultBackground = direction < 0 ? "#FADBD8" : direction > 0 ? "#DDF3E4" : "#E9EDF2";
-        const defaultText = direction < 0 ? "#8B1E1E" : direction > 0 ? "#176B37" : "#4A5560";
-        this.card.style.setProperty(
+        const defaultBadge = this.getBadgePalette(deltaColumn);
+        this.setStyleVar(
             "--badge-background",
             this.getResolvedColor(
                 dataView,
                 "badge",
                 "backgroundColor",
-                settings.backgroundColor.value.value || defaultBackground
+                badgeCard.backgroundColor.value.value || defaultBadge.background
             )
         );
-        this.card.style.setProperty(
+        this.setStyleVar(
             "--badge-color",
-            this.getResolvedColor(dataView, "badge", "textColor", settings.textColor.value.value || defaultText)
+            this.getResolvedColor(
+                dataView,
+                "badge",
+                "textColor",
+                badgeCard.textColor.value.value || defaultBadge.text
+            )
         );
+    }
+
+    // Render the delta text; its colors are applied by renderStyle.
+    private renderDelta(column?: DataViewValueColumn): void {
+        const text = this.formatMeasure(column);
+        this.setText(this.badgeValue, text);
+        if (this.badge.getAttribute("aria-label") !== text) {
+            this.badge.setAttribute("aria-label", text);
+        }
+    }
+
+    // Sign-based badge colors used when neither a constant nor a conditional fill applies.
+    private getBadgePalette(column?: DataViewValueColumn): { background: string; text: string } {
+        const rawDelta = column?.values?.[0];
+        const hasDelta = rawDelta !== null && rawDelta !== undefined && rawDelta !== "";
+        const numericDelta = hasDelta ? Number(rawDelta) : 0;
+        const direction = Number.isFinite(numericDelta) ? Math.sign(numericDelta) : 0;
+
+        if (direction < 0) {
+            return BADGE_PALETTE.negative;
+        }
+        if (direction > 0) {
+            return BADGE_PALETTE.positive;
+        }
+        return BADGE_PALETTE.neutral;
+    }
+
+    // Only mutate the DOM when a value actually changes, avoiding needless reflow on resize.
+    private setText(element: HTMLElement, text: string): void {
+        if (element.textContent !== text) {
+            element.textContent = text;
+        }
+    }
+
+    private setStyleVar(name: string, value: string): void {
+        if (this.card.style.getPropertyValue(name) !== value) {
+            this.card.style.setProperty(name, value);
+        }
+    }
+
+    private setHidden(element: HTMLElement, hidden: boolean): void {
+        if (element.hidden !== hidden) {
+            element.hidden = hidden;
+        }
     }
 
     // Power BI supplies resolved conditional fills in metadata objects for the visual.
