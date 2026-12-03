@@ -162,10 +162,10 @@ export class Visual implements IVisual {
         this.setStyleVar("--title-font-family", textCard.titleFontFamily.value || DefaultSettings.fontFamily);
         this.setStyleVar("--subtitle-font-size", `${Math.max(1, textCard.subtitleFontSize.value)}px`);
         this.setStyleVar("--subtitle-color", textCard.subtitleFontColor.value.value || DefaultSettings.subtitleFontColor);
-        this.setStyleVar("--subtitle-font-family", textCard.subtitleFontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--subtitle-font-family", textCard.subtitleFontFamily.value || DefaultSettings.subtitleFontFamily);
         this.setStyleVar("--value-font-size", `${Math.max(1, textCard.valueFontSize.value)}px`);
         this.setStyleVar("--value-color", textCard.valueFontColor.value.value || DefaultSettings.valueFontColor);
-        this.setStyleVar("--value-font-family", textCard.valueFontFamily.value || DefaultSettings.fontFamily);
+        this.setStyleVar("--value-font-family", textCard.valueFontFamily.value || DefaultSettings.valueFontFamily);
         this.setStyleVar("--badge-radius", `${Math.max(0, badgeCard.cornerRadius.value)}px`);
         this.setStyleVar("--badge-font-size", `${Math.max(1, badgeCard.fontSize.value)}px`);
         this.setStyleVar("--badge-font-family", badgeCard.fontFamily.value || DefaultSettings.fontFamily);

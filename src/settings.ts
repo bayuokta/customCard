@@ -46,29 +46,31 @@ function enableConditionalFormatting(slice: formattingSettings.ColorPicker): voi
 
 // Single source of truth for defaults shared by the format pane and the renderer.
 export const DefaultSettings = {
-    titleFontColor: "#333333",
-    subtitleFontColor: "#777777",
-    valueFontColor: "#262626",
+    titleFontColor: "#000000",
+    subtitleFontColor: "#666666",
+    valueFontColor: "#252423",
     accentColor: "#154D93",
     cardBackground: "#FFFFFF",
     badgeBackground: "#E9EDF2",
     badgeTextColor: "#4A5560",
     fontFamily: "Segoe UI",
+    valueFontFamily: "Segoe UI Semibold",
+    subtitleFontFamily: "Segoe UI Light",
 } as const;
 
 // Text properties control the title, subtitle, and main measure independently.
 class TextCardSettings extends FormattingSettingsCard {
     titleText = new formattingSettings.TextInput({ name: "titleText", displayName: "Title text", value: "Total Sales In (M)", placeholder: "Enter a title" });
-    titleFontSize = new formattingSettings.NumUpDown({ name: "titleFontSize", displayName: "Title font size", value: 14 });
+    titleFontSize = new formattingSettings.NumUpDown({ name: "titleFontSize", displayName: "Title font size", value: 18 });
     titleFontColor = new formattingSettings.ColorPicker({ name: "titleFontColor", displayName: "Title font color", value: { value: DefaultSettings.titleFontColor } });
     titleFontFamily = new formattingSettings.FontPicker({ name: "titleFontFamily", displayName: "Title font family", value: DefaultSettings.fontFamily });
     subtitleText = new formattingSettings.TextInput({ name: "subtitleText", displayName: "Subtitle text", value: "Amount Sales In", placeholder: "Enter a subtitle" });
-    subtitleFontSize = new formattingSettings.NumUpDown({ name: "subtitleFontSize", displayName: "Subtitle font size", value: 11 });
+    subtitleFontSize = new formattingSettings.NumUpDown({ name: "subtitleFontSize", displayName: "Subtitle font size", value: 14 });
     subtitleFontColor = new formattingSettings.ColorPicker({ name: "subtitleFontColor", displayName: "Subtitle font color", value: { value: DefaultSettings.subtitleFontColor } });
-    subtitleFontFamily = new formattingSettings.FontPicker({ name: "subtitleFontFamily", displayName: "Subtitle font family", value: DefaultSettings.fontFamily });
-    valueFontSize = new formattingSettings.NumUpDown({ name: "valueFontSize", displayName: "Value font size", value: 26 });
+    subtitleFontFamily = new formattingSettings.FontPicker({ name: "subtitleFontFamily", displayName: "Subtitle font family", value: DefaultSettings.subtitleFontFamily });
+    valueFontSize = new formattingSettings.NumUpDown({ name: "valueFontSize", displayName: "Value font size", value: 24 });
     valueFontColor = new formattingSettings.ColorPicker({ name: "valueFontColor", displayName: "Value font color", value: { value: DefaultSettings.valueFontColor } });
-    valueFontFamily = new formattingSettings.FontPicker({ name: "valueFontFamily", displayName: "Value font family", value: DefaultSettings.fontFamily });
+    valueFontFamily = new formattingSettings.FontPicker({ name: "valueFontFamily", displayName: "Value font family", value: DefaultSettings.valueFontFamily });
 
     name = "text";
     displayName = "Text";

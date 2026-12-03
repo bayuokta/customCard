@@ -5,7 +5,7 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.0.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.1.0.pbiviz`
 
 ## Features
 
@@ -80,7 +80,34 @@ Both roles are limited to one measure each (`capabilities.json` → `dataViewMap
 | | Accent bar height, corner radius | |
 | | Show accent bar | Hides the top accent while keeping the rounded card |
 
-Defaults live in one place: `DefaultSettings` in `src/settings.ts`.
+### Defaults
+
+| Element | Default |
+| --- | --- |
+| Title | 18 px, `#000000`, Segoe UI |
+| Subtitle | 14 px, `#666666`, Segoe UI Light |
+| Main value | 24 px, `#252423`, Segoe UI Semibold |
+| Badge | 12 px, Segoe UI; automatic colors by delta sign |
+| Card | `#FFFFFF` background, 8 px radius, 6 px accent `#154D93` |
+
+Colors and font families live in `DefaultSettings` (`src/settings.ts`); sizes are the slice defaults in the same file.
+
+### Container padding
+
+The visual does not control the report container's **Padding** (Format → General → Size and style). Power BI owns that property and custom visuals cannot read or write it. Set it to `0/0/0/0` per visual, or make it the report default with a theme:
+
+```json
+{
+  "name": "No container padding",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "padding": [{ "top": 0, "left": 0, "right": 0, "bottom": 0 }]
+      }
+    }
+  }
+}
+```
 
 ## Project structure
 
