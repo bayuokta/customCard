@@ -51,8 +51,8 @@ export const DefaultSettings = {
     valueFontColor: "#262626",
     accentColor: "#154D93",
     cardBackground: "#FFFFFF",
-    badgeBackground: "#FADBD8",
-    badgeTextColor: "#8B1E1E",
+    badgeBackground: "#E9EDF2",
+    badgeTextColor: "#4A5560",
     fontFamily: "Segoe UI",
 } as const;
 
@@ -81,6 +81,12 @@ class TextCardSettings extends FormattingSettingsCard {
 
 // Badge colors support both conditional rules and a constant color selection.
 class BadgeCardSettings extends FormattingSettingsCard {
+    autoColor = new formattingSettings.ToggleSwitch({
+        name: "autoColor",
+        displayName: "Auto color by delta sign",
+        description: "Green for positive, red for negative, neutral white for zero.",
+        value: true
+    });
     backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Badge background color", value: { value: DefaultSettings.badgeBackground } });
     textColor = new formattingSettings.ColorPicker({ name: "textColor", displayName: "Badge text color", value: { value: DefaultSettings.badgeTextColor } });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Badge corner radius", value: 4 });
@@ -91,7 +97,7 @@ class BadgeCardSettings extends FormattingSettingsCard {
     name = "badge";
     displayName = "Badge";
     slices: Array<FormattingSettingsSlice> = [
-        this.backgroundColor, this.textColor, this.cornerRadius,
+        this.autoColor, this.backgroundColor, this.textColor, this.cornerRadius,
         this.fontSize, this.fontFamily, this.padding
     ];
 

@@ -5,13 +5,13 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.0.0.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.0.0.pbiviz`
 
 ## Features
 
 - Main measure is formatted with the measure's own Power BI format string (display units, decimals, culture).
 - Blank or null measures render as `-` instead of an empty card.
-- Delta badge with optional conditional formatting (`fx`) for background and text color.
+- Delta badge colors itself by sign with no setup: positive shows `▲` on green, negative shows `▼` on red, and zero/blank stays neutral. A toggle switches back to manual colors with optional `fx` conditional formatting.
 - Fully responsive layout: font sizes are capped with CSS container query units (`cqi`), so the card scales with the visual instead of clipping.
 - Format pane built with the modern formatting model (`powerbi-visuals-utils-formattingmodel`), so defaults and property names stay in sync with `capabilities.json`.
 - Renders with `textContent` only — no `innerHTML` — so custom labels cannot inject markup.
@@ -72,7 +72,8 @@ Both roles are limited to one measure each (`capabilities.json` → `dataViewMap
 | **Text** | Title text / font size / color / family | `titleText` defaults to `Total Sales In (M)` |
 | | Subtitle text / font size / color / family | `subtitleText` defaults to `Amount Sales In` |
 | | Value font size / color / family | Applies to the main measure |
-| **Badge** | Background color, text color | Support `fx` conditional formatting |
+| **Badge** | Auto color by delta sign | Default on. Green `▲` for positive, red `▼` for negative, neutral white for zero/blank. Hides the color pickers below. |
+| | Background color, text color | Manual mode only (auto color off). Support `fx` conditional formatting. |
 | | Corner radius, font size, font family, padding | |
 | **Card style** | Background color | |
 | | Accent bar color | Supports `fx` conditional formatting |
@@ -98,7 +99,9 @@ dist/                Packaged .pbiviz output (git-ignored)
 - `update()` always calls `renderingStarted` / `renderingFinished` and reports failures through `renderingFailed`.
 - All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
 - `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
-- The badge's sign-based palette (red / green / neutral) only applies when the badge color setting is empty. Because the setting has a non-empty default (`#FADBD8` / `#8B1E1E`), a positive delta shows the default red until the color is changed in the format pane or overridden with an `fx` rule. This is intentional current behavior, not a bug to "fix" silently.
+- When **Auto color by delta sign** is on, badge colors and the `▲` / `▼` icon follow the raw delta value, and any saved constant or `fx` badge color is ignored. Turn the toggle off to use the manual color pickers again; their defaults are now neutral (`#E9EDF2` / `#4A5560`).
+- The zero and blank states use a white badge with black text and a `#D1D5DB` inset border, so the badge stays visible on a white card.
+- The badge icon is decorative (`aria-hidden`); the badge's `aria-label` carries the formatted value only.
 
 ## Dependency notes
 

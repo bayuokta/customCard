@@ -31,6 +31,7 @@
         "badge": {
             "displayName": "Badge",
             "properties": {
+                "autoColor": { "type": { "bool": true } },
                 "backgroundColor": { "type": { "fill": { "solid": { "color": true } } } },
                 "textColor": { "type": { "fill": { "solid": { "color": true } } } },
                 "cornerRadius": { "type": { "numeric": true } },

@@ -39,12 +39,19 @@ import DataViewValueColumn = powerbi.DataViewValueColumn;
 
 import { DefaultSettings, VisualFormattingSettingsModel } from "./settings";
 
-// Badge colors follow the delta sign when no constant or conditional fill is set.
-const BADGE_PALETTE = {
-    negative: { background: DefaultSettings.badgeBackground, text: DefaultSettings.badgeTextColor },
-    positive: { background: "#DDF3E4", text: "#176B37" },
-    neutral: { background: "#E9EDF2", text: "#4A5560" },
-} as const;
+// Automatic badge appearance keyed by the delta sign; used when badge auto color is on.
+type BadgeState = {
+    icon: string;
+    background: string;
+    text: string;
+    border: string;
+};
+
+const BADGE_STATES: Record<"positive" | "negative" | "neutral", BadgeState> = {
+    positive: { icon: "\u25B2", background: "#B9F2B9", text: "#12841C", border: "transparent" },
+    negative: { icon: "\u25BC", background: "#FFC7CE", text: "#A3121B", border: "transparent" },
+    neutral: { icon: "", background: "#FFFFFF", text: "#000000", border: "#D1D5DB" },
+};
 
 // Render a responsive KPI card using DOM nodes so all report text remains inert text.
 export class Visual implements IVisual {
@@ -57,6 +64,7 @@ export class Visual implements IVisual {
     private readonly title: HTMLDivElement;
     private readonly value: HTMLDivElement;
     private readonly badge: HTMLDivElement;
+    private readonly badgeIcon: HTMLSpanElement;
     private readonly badgeValue: HTMLSpanElement;
     private readonly subtitle: HTMLDivElement;
 
@@ -86,9 +94,12 @@ export class Visual implements IVisual {
 
         this.badge = document.createElement("div");
         this.badge.className = "kpi-badge";
+        this.badgeIcon = document.createElement("span");
+        this.badgeIcon.className = "kpi-badge-icon";
+        this.badgeIcon.setAttribute("aria-hidden", "true");
         this.badgeValue = document.createElement("span");
         this.badgeValue.className = "kpi-badge-value";
-        this.badge.append(this.badgeValue);
+        this.badge.append(this.badgeIcon, this.badgeValue);
 
         this.subtitle = document.createElement("div");
         this.subtitle.className = "kpi-subtitle";
@@ -117,11 +128,12 @@ export class Visual implements IVisual {
             const deltaColumn = measureColumns?.find(column => column.source.roles?.delta)
                 ?? measureColumns?.find(column => column !== valueColumn);
 
-            this.renderStyle(dataView, deltaColumn);
+            const badgeState = this.getBadgeState(deltaColumn);
+            this.renderStyle(dataView, badgeState);
             this.setText(this.title, settings.textCard.titleText.value || "");
             this.setText(this.subtitle, settings.textCard.subtitleText.value || "");
             this.setText(this.value, this.formatMeasure(valueColumn));
-            this.renderDelta(deltaColumn);
+            this.renderDelta(deltaColumn, badgeState);
 
             this.events.renderingFinished(options);
         } catch (error) {
@@ -129,8 +141,8 @@ export class Visual implements IVisual {
         }
     }
 
-    // Apply format-pane styles while allowing fx-resolved fills to override defaults.
-    private renderStyle(dataView?: powerbi.DataView, deltaColumn?: DataViewValueColumn): void {
+    // Apply format-pane styles; badge colors are automatic by default, else fx-aware manual colors.
+    private renderStyle(dataView: powerbi.DataView | undefined, badgeState: BadgeState): void {
         const { textCard, badgeCard, cardStyleCard } = this.formattingSettings;
         const cardBackground = cardStyleCard.backgroundColor.value.value || DefaultSettings.cardBackground;
         const accentColor = this.getResolvedColor(
@@ -159,50 +171,56 @@ export class Visual implements IVisual {
         this.setStyleVar("--badge-font-family", badgeCard.fontFamily.value || DefaultSettings.fontFamily);
         this.setStyleVar("--badge-padding", `${Math.max(0, badgeCard.padding.value)}px`);
 
-        const defaultBadge = this.getBadgePalette(deltaColumn);
-        this.setStyleVar(
-            "--badge-background",
-            this.getResolvedColor(
-                dataView,
-                "badge",
-                "backgroundColor",
-                badgeCard.backgroundColor.value.value || defaultBadge.background
-            )
-        );
-        this.setStyleVar(
-            "--badge-color",
-            this.getResolvedColor(
-                dataView,
-                "badge",
-                "textColor",
-                badgeCard.textColor.value.value || defaultBadge.text
-            )
-        );
+        if (badgeCard.autoColor.value) {
+            this.setStyleVar("--badge-background", badgeState.background);
+            this.setStyleVar("--badge-color", badgeState.text);
+            this.setStyleVar("--badge-border-color", badgeState.border);
+        } else {
+            this.setStyleVar(
+                "--badge-background",
+                this.getResolvedColor(
+                    dataView,
+                    "badge",
+                    "backgroundColor",
+                    badgeCard.backgroundColor.value.value || DefaultSettings.badgeBackground
+                )
+            );
+            this.setStyleVar(
+                "--badge-color",
+                this.getResolvedColor(
+                    dataView,
+                    "badge",
+                    "textColor",
+                    badgeCard.textColor.value.value || DefaultSettings.badgeTextColor
+                )
+            );
+            this.setStyleVar("--badge-border-color", "transparent");
+        }
     }
 
-    // Render the delta text; its colors are applied by renderStyle.
-    private renderDelta(column?: DataViewValueColumn): void {
+    // Render the delta text and sign icon; colors are applied by renderStyle.
+    private renderDelta(column: DataViewValueColumn | undefined, state: BadgeState): void {
         const text = this.formatMeasure(column);
+        this.setText(this.badgeIcon, state.icon);
+        this.setHidden(this.badgeIcon, !state.icon);
         this.setText(this.badgeValue, text);
         if (this.badge.getAttribute("aria-label") !== text) {
             this.badge.setAttribute("aria-label", text);
         }
     }
 
-    // Sign-based badge colors used when neither a constant nor a conditional fill applies.
-    private getBadgePalette(column?: DataViewValueColumn): { background: string; text: string } {
+    // Automatic badge appearance: sign drives the icon, palette, and neutral border.
+    private getBadgeState(column?: DataViewValueColumn): BadgeState {
         const rawDelta = column?.values?.[0];
-        const hasDelta = rawDelta !== null && rawDelta !== undefined && rawDelta !== "";
-        const numericDelta = hasDelta ? Number(rawDelta) : 0;
-        const direction = Number.isFinite(numericDelta) ? Math.sign(numericDelta) : 0;
+        if (rawDelta === null || rawDelta === undefined || rawDelta === "") {
+            return BADGE_STATES.neutral;
+        }
 
-        if (direction < 0) {
-            return BADGE_PALETTE.negative;
+        const numericDelta = Number(rawDelta);
+        if (!Number.isFinite(numericDelta) || numericDelta === 0) {
+            return BADGE_STATES.neutral;
         }
-        if (direction > 0) {
-            return BADGE_PALETTE.positive;
-        }
-        return BADGE_PALETTE.neutral;
+        return numericDelta > 0 ? BADGE_STATES.positive : BADGE_STATES.negative;
     }
 
     // Only mutate the DOM when a value actually changes, avoiding needless reflow on resize.
@@ -269,6 +287,10 @@ export class Visual implements IVisual {
 
     /** Return the modern format-pane model built from the current settings. */
     public getFormattingModel(): powerbi.visuals.FormattingModel {
+        // Manual badge colors only make sense when automatic sign coloring is off.
+        const autoColor = this.formattingSettings.badgeCard.autoColor.value;
+        this.formattingSettings.badgeCard.backgroundColor.visible = !autoColor;
+        this.formattingSettings.badgeCard.textColor.visible = !autoColor;
         return this.formattingSettingsService.buildFormattingModel(this.formattingSettings);
     }
 }

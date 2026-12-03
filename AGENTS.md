@@ -44,23 +44,24 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 
 ## Architecture and data flow
 
-1. `constructor` creates `.kpi-card > .kpi-accent + .kpi-content > (.kpi-title, .kpi-value-row > (.kpi-value, .kpi-badge > .kpi-badge-value), .kpi-subtitle)`. The DOM tree never changes afterward.
+1. `constructor` creates `.kpi-card > .kpi-accent + .kpi-content > (.kpi-title, .kpi-value-row > (.kpi-value, .kpi-badge > (.kpi-badge-icon, .kpi-badge-value)), .kpi-subtitle)`. The DOM tree never changes afterward.
 2. `update(options)`:
    - reports `renderingStarted`
    - hydrates settings with `populateFormattingSettingsModel`
    - resolves the value column (`roles.value`, then first column) and delta column (`roles.delta`, then first non-value column)
-   - `renderStyle(dataView, deltaColumn)` → CSS custom properties
+   - `renderStyle(dataView, badgeState)` → CSS custom properties (auto palette or manual colors)
    - `setText(...)` for title, subtitle, main value
-   - `renderDelta(deltaColumn)` → badge text + `aria-label`
+   - `renderDelta(deltaColumn, badgeState)` → badge icon (`▲` / `▼` / none) + badge text + `aria-label`
+   - `getBadgeState(deltaColumn)` resolves positive / negative / neutral from the raw delta value
    - reports `renderingFinished`, or `renderingFailed` on error
-3. `getFormattingModel()` returns `buildFormattingModel(this.formattingSettings)`.
+3. `getFormattingModel()` hides the manual badge color slices while `badge.autoColor` is on, then returns `buildFormattingModel(this.formattingSettings)`.
 
 ## Invariants — keep these
 
 - **No `innerHTML`.** All user-controlled text goes through `textContent` (`setText`).
 - **One style writer.** `renderStyle()` is the only place that calls `this.card.style.setProperty`. Use `setStyleVar()`; do not write CSS variables from other methods.
 - **Change-detecting helpers.** Use `setText()`, `setStyleVar()`, and `setHidden()` instead of assigning directly. They skip no-op DOM mutations (useful because `update()` also fires on resize).
-- **CSS variable contract.** Every variable written in `src/visual.ts` must exist in `style/visual.less` with a fallback, and every variable in the LESS should be written by the renderer. Current set: `--card-background`, `--card-radius`, `--accent-height`, `--accent-color`, `--title-font-size`, `--title-color`, `--title-font-family`, `--subtitle-font-size`, `--subtitle-color`, `--subtitle-font-family`, `--value-font-size`, `--value-color`, `--value-font-family`, `--badge-radius`, `--badge-font-size`, `--badge-font-family`, `--badge-padding`, `--badge-background`, `--badge-color`.
+- **CSS variable contract.** Every variable written in `src/visual.ts` must exist in `style/visual.less` with a fallback, and every variable in the LESS should be written by the renderer. Current set: `--card-background`, `--card-radius`, `--accent-height`, `--accent-color`, `--title-font-size`, `--title-color`, `--title-font-family`, `--subtitle-font-size`, `--subtitle-color`, `--subtitle-font-family`, `--value-font-size`, `--value-color`, `--value-font-family`, `--badge-radius`, `--badge-font-size`, `--badge-font-family`, `--badge-padding`, `--badge-background`, `--badge-color`, `--badge-border-color`.
 - **Property names must match in three places.** A formatting property needs the same `name` in all of:
   1. `capabilities.json` → `objects.<object>.properties.<name>`
   2. `src/settings.ts` → the slice constructor and the card's `slices` array
@@ -75,7 +76,8 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 
 - A blank, `null`, or `undefined` measure renders as `-`.
 - The badge shows `-` when no delta column is bound (the badge is still visible).
-- The sign-based badge palette (`BADGE_PALETTE`) is effectively unreachable in the default state: `badgeCard.backgroundColor.value.value` defaults to `#FADBD8`, so the constant value wins over the palette. Positive deltas therefore appear red until the user changes the color or adds an `fx` rule. Documented in `README.md`; changing this is a visual behavior change.
+- Badge colors are automatic by default (`badge.autoColor` = `true`). `getBadgeState()` reads the raw delta value: positive → `▲` on `#B9F2B9` with `#12841C` text, negative → `▼` on `#FFC7CE` with `#A3121B` text, zero/blank → no icon, white background, black text, `#D1D5DB` border. In auto mode, saved constant badge colors and `fx` rules are ignored and the color pickers are hidden.
+- Turning `badge.autoColor` off restores manual badge colors and `fx`; the manual defaults are `#E9EDF2` / `#4A5560`. Changing the auto palette or precedence is a visual behavior change.
 - Main value uses `valueFormatter.format(value, column.source.format)`, so values above 1,000 may use display units (K/M/B) as Power BI decides.
 - Accent bar width/fill is implemented with `.kpi-accent::after` so it wraps the rounded corner. Keep the pseudo-element in sync with `--card-radius`.
 
