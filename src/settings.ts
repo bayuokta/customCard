@@ -61,14 +61,14 @@ export const DefaultSettings = {
 // Text properties control the title, subtitle, and main measure independently.
 class TextCardSettings extends FormattingSettingsCard {
     titleText = new formattingSettings.TextInput({ name: "titleText", displayName: "Title text", value: "Total Sales In (M)", placeholder: "Enter a title" });
-    titleFontSize = new formattingSettings.NumUpDown({ name: "titleFontSize", displayName: "Title font size", value: 18 });
+    titleFontSize = new formattingSettings.NumUpDown({ name: "titleFontSize", displayName: "Title font size", value: 24 });
     titleFontColor = new formattingSettings.ColorPicker({ name: "titleFontColor", displayName: "Title font color", value: { value: DefaultSettings.titleFontColor } });
     titleFontFamily = new formattingSettings.FontPicker({ name: "titleFontFamily", displayName: "Title font family", value: DefaultSettings.fontFamily });
     subtitleText = new formattingSettings.TextInput({ name: "subtitleText", displayName: "Subtitle text", value: "Amount Sales In", placeholder: "Enter a subtitle" });
-    subtitleFontSize = new formattingSettings.NumUpDown({ name: "subtitleFontSize", displayName: "Subtitle font size", value: 14 });
+    subtitleFontSize = new formattingSettings.NumUpDown({ name: "subtitleFontSize", displayName: "Subtitle font size", value: 20 });
     subtitleFontColor = new formattingSettings.ColorPicker({ name: "subtitleFontColor", displayName: "Subtitle font color", value: { value: DefaultSettings.subtitleFontColor } });
     subtitleFontFamily = new formattingSettings.FontPicker({ name: "subtitleFontFamily", displayName: "Subtitle font family", value: DefaultSettings.subtitleFontFamily });
-    valueFontSize = new formattingSettings.NumUpDown({ name: "valueFontSize", displayName: "Value font size", value: 24 });
+    valueFontSize = new formattingSettings.NumUpDown({ name: "valueFontSize", displayName: "Value font size", value: 34 });
     valueFontColor = new formattingSettings.ColorPicker({ name: "valueFontColor", displayName: "Value font color", value: { value: DefaultSettings.valueFontColor } });
     valueFontFamily = new formattingSettings.FontPicker({ name: "valueFontFamily", displayName: "Value font family", value: DefaultSettings.valueFontFamily });
 
@@ -92,7 +92,7 @@ class BadgeCardSettings extends FormattingSettingsCard {
     backgroundColor = new formattingSettings.ColorPicker({ name: "backgroundColor", displayName: "Badge background color", value: { value: DefaultSettings.badgeBackground } });
     textColor = new formattingSettings.ColorPicker({ name: "textColor", displayName: "Badge text color", value: { value: DefaultSettings.badgeTextColor } });
     cornerRadius = new formattingSettings.NumUpDown({ name: "cornerRadius", displayName: "Badge corner radius", value: 4 });
-    fontSize = new formattingSettings.NumUpDown({ name: "fontSize", displayName: "Badge font size", value: 12 });
+    fontSize = new formattingSettings.NumUpDown({ name: "fontSize", displayName: "Badge font size", value: 18 });
     fontFamily = new formattingSettings.FontPicker({ name: "fontFamily", displayName: "Badge font family", value: DefaultSettings.fontFamily });
     padding = new formattingSettings.NumUpDown({ name: "padding", displayName: "Badge padding", value: 4 });
 

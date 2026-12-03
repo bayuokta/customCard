@@ -5,7 +5,7 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.1.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.2.0.pbiviz`
 
 ## Features
 
@@ -84,13 +84,13 @@ Both roles are limited to one measure each (`capabilities.json` → `dataViewMap
 
 | Element | Default |
 | --- | --- |
-| Title | 18 px, `#000000`, Segoe UI |
-| Subtitle | 14 px, `#666666`, Segoe UI Light |
-| Main value | 24 px, `#252423`, Segoe UI Semibold |
-| Badge | 12 px, Segoe UI; automatic colors by delta sign |
+| Title | 24 px, `#000000`, Segoe UI |
+| Subtitle | 20 px, `#666666`, Segoe UI Light |
+| Main value | 34 px, `#252423`, Segoe UI Semibold |
+| Badge | 18 px, Segoe UI (regular weight); automatic colors by delta sign |
 | Card | `#FFFFFF` background, 8 px radius, 6 px accent `#154D93` |
 
-Colors and font families live in `DefaultSettings` (`src/settings.ts`); sizes are the slice defaults in the same file.
+Colors and font families live in `DefaultSettings` (`src/settings.ts`); sizes are the slice defaults in the same file. The badge does not force a font weight — pick a family such as `Segoe UI Semibold` in **Badge font family** for a heavier badge.
 
 ### Container padding
 
