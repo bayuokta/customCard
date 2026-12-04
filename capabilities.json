@@ -12,6 +12,11 @@
         }
     ],
     "objects": {
+        "general": {
+            "properties": {
+                "formatString": { "type": { "formatting": { "formatString": true } } }
+            }
+        },
         "text": {
             "displayName": "Text",
             "properties": {

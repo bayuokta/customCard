@@ -50,6 +50,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
    - hydrates settings with `populateFormattingSettingsModel`
    - resolves the value column (`roles.value`, then first column) and delta column (`roles.delta`, then first non-value column)
    - `renderStyle(dataView, badgeState)` → CSS custom properties (auto palette or manual colors)
+   - `formatMeasure()` renders each measure with its dynamic format (`column.objects[i].general.formatString`), falling back to `column.source.format`
    - `setText(...)` for title, subtitle, main value
    - `renderDelta(deltaColumn, badgeState)` → badge icon (`▲` / `▼` / none) + badge text + `aria-label`
    - `getBadgeState(deltaColumn)` resolves positive / negative / neutral from the raw delta value
@@ -68,6 +69,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
   3. `src/visual.ts` → the code that reads it
   Mismatches fail silently with Power BI defaults.
 - **Conditional formatting.** Color pickers that support `fx` must be passed to `enableConditionalFormatting()` in the card constructor and resolved through `getResolvedColor()` in the renderer, which reads `dataView.metadata.objects` first.
+- **Dynamic format strings.** `capabilities.json` must keep `objects.general.properties.formatString` with `type.formatting.formatString: true`; without it Power BI never sends dynamic formats. Read the evaluated format per data point from `column.objects[i].general.formatString` through `getFormatString()`, and only fall back to `column.source.format`. If multi-row support is ever added, pair each value with the format at the same index.
 - **Defaults live in `DefaultSettings`** (`src/settings.ts`). Do not reintroduce literal fallback colors/fonts in `src/visual.ts`.
 - **Container queries drive responsiveness.** `.kpi-card` has `container-type: inline-size`; font sizes use `min(var(--x), Ncqi)`. Do not replace them with fixed `px` sizes or remove `min-width: 0` / `overflow: hidden` — that causes clipping or overflow.
 - **Lifecycle events are mandatory.** Keep `renderingStarted` / `renderingFinished` / `renderingFailed` inside `update()`.
@@ -78,7 +80,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 - The badge shows `-` when no delta column is bound (the badge is still visible).
 - Badge colors are automatic by default (`badge.autoColor` = `true`). `getBadgeState()` reads the raw delta value: positive → `▲` on `#B9F2B9` with `#12841C` text, negative → `▼` on `#FFC7CE` with `#A3121B` text, zero/blank → no icon, white background, black text, `#D1D5DB` border. In auto mode, saved constant badge colors and `fx` rules are ignored and the color pickers are hidden.
 - Turning `badge.autoColor` off restores manual badge colors and `fx`; the manual defaults are `#E9EDF2` / `#4A5560`. Changing the auto palette or precedence is a visual behavior change.
-- Main value uses `valueFormatter.format(value, column.source.format)`, so values above 1,000 may use display units (K/M/B) as Power BI decides.
+- Main value formatting goes through `getFormatString()`: the per-data-point dynamic format wins, then `column.source.format`. Both feed `valueFormatter.format()`, which uses `formattingService.formatValue` and does **not** apply automatic display units — the format string itself controls K/M/B text.
 - Accent bar width/fill is implemented with `.kpi-accent::after` so it wraps the rounded corner. Keep the pseudo-element in sync with `--card-radius`.
 
 ## Verification before finishing any change

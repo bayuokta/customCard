@@ -276,13 +276,22 @@ export class Visual implements IVisual {
         return defaultColor;
     }
 
+    // Dynamic format strings arrive per data point; fall back to the model format.
+    private getFormatString(column?: DataViewValueColumn, index = 0): string | undefined {
+        const dynamicFormat = column?.objects?.[index]?.general?.formatString;
+        if (typeof dynamicFormat === "string" && dynamicFormat.trim() !== "") {
+            return dynamicFormat;
+        }
+        return column?.source?.format;
+    }
+
     // Null and blank measures render as a dash; nonblank values retain Power BI formatting.
     private formatMeasure(column?: DataViewValueColumn): string {
         const value = column?.values?.[0];
         if (value === null || value === undefined || value === "") {
             return "-";
         }
-        return valueFormatter.format(value, column?.source.format);
+        return valueFormatter.format(value, this.getFormatString(column));
     }
 
     /** Return the modern format-pane model built from the current settings. */

@@ -9,7 +9,7 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 
 ## Features
 
-- Main measure is formatted with the measure's own Power BI format string (display units, decimals, culture).
+- Main measure is formatted with the measure's own Power BI format string (static or dynamic, including display units, decimals, and culture).
 - Blank or null measures render as `-` instead of an empty card.
 - Delta badge colors itself by sign with no setup: positive shows `▲` on green, negative shows `▼` on red, and zero/blank stays neutral. A toggle switches back to manual colors with optional `fx` conditional formatting.
 - Fully responsive layout: font sizes are capped with CSS container query units (`cqi`), so the card scales with the visual instead of clipping.
@@ -126,6 +126,7 @@ dist/                Packaged .pbiviz output (git-ignored)
 - `update()` always calls `renderingStarted` / `renderingFinished` and reports failures through `renderingFailed`.
 - All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
 - `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
+- Dynamic format strings are supported through the `general.formatString` object in `capabilities.json`. Power BI sends the evaluated format per data point in `categorical.values[i].objects[i].general.formatString`; `getFormatString()` prefers it and falls back to `source.format` for static formats.
 - When **Auto color by delta sign** is on, badge colors and the `▲` / `▼` icon follow the raw delta value, and any saved constant or `fx` badge color is ignored. Turn the toggle off to use the manual color pickers again; their defaults are now neutral (`#E9EDF2` / `#4A5560`).
 - The zero and blank states use a white badge with black text and a `#D1D5DB` inset border, so the badge stays visible on a white card.
 - The badge icon is decorative (`aria-hidden`); the badge's `aria-label` carries the formatted value only.
