@@ -2,3 +2,4 @@ node_modules/
 .tmp/
 dist/
 webpack.statistics.prod.html
+*.sync-conflict-*
