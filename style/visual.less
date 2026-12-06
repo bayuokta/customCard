@@ -120,3 +120,60 @@
     font-size: min(var(--subtitle-font-size, 20px), 5.5cqi);
     line-height: 1.25;
 }
+
+/* Landing page: shimmer placeholders while Power BI is still loading data. */
+.kpi-card.kpi-loading .kpi-title::after,
+.kpi-card.kpi-loading .kpi-subtitle::after,
+.kpi-card.kpi-loading .kpi-value::after {
+    content: "";
+    display: block;
+    height: 0.9em;
+    border-radius: 4px;
+    background-image: linear-gradient(90deg, rgba(127, 127, 127, 0.12) 25%, rgba(127, 127, 127, 0.24) 37%, rgba(127, 127, 127, 0.12) 63%);
+    background-size: 400% 100%;
+    animation: kpi-shimmer 1.4s ease infinite;
+}
+
+.kpi-card.kpi-loading .kpi-title::after {
+    width: 45%;
+}
+
+.kpi-card.kpi-loading .kpi-value::after {
+    width: 55%;
+    height: 1em;
+}
+
+.kpi-card.kpi-loading .kpi-subtitle::after {
+    width: 35%;
+    height: 0.75em;
+}
+
+.kpi-card.kpi-loading .kpi-badge {
+    min-width: 4.2em;
+    background-image: linear-gradient(90deg, rgba(127, 127, 127, 0.12) 25%, rgba(127, 127, 127, 0.24) 37%, rgba(127, 127, 127, 0.12) 63%);
+    background-size: 400% 100%;
+    animation: kpi-shimmer 1.4s ease infinite;
+}
+
+.kpi-card.kpi-loading .kpi-badge > * {
+    visibility: hidden;
+}
+
+@keyframes kpi-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kpi-card.kpi-loading .kpi-title::after,
+    .kpi-card.kpi-loading .kpi-subtitle::after,
+    .kpi-card.kpi-loading .kpi-value::after,
+    .kpi-card.kpi-loading .kpi-badge {
+        animation: none;
+    }
+}

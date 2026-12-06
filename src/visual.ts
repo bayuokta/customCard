@@ -74,8 +74,9 @@ export class Visual implements IVisual {
         this.target = options.element;
 
         this.card = document.createElement("div");
-        this.card.className = "kpi-card";
+        this.card.className = "kpi-card kpi-loading";
         this.card.setAttribute("role", "group");
+        this.card.setAttribute("aria-busy", "true");
 
         this.accent = document.createElement("div");
         this.accent.className = "kpi-accent";
@@ -115,12 +116,21 @@ export class Visual implements IVisual {
 
         try {
             const dataView = options.dataViews?.[0];
-            if (dataView) {
+            if (dataView?.metadata) {
                 this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(
                     VisualFormattingSettingsModel,
                     dataView
                 );
             }
+
+            // Landing page: show the card shell and skeletons until columns arrive.
+            if (!dataView?.metadata?.columns?.length && !dataView?.categorical?.values?.length) {
+                this.renderLoadingState(dataView);
+                this.events.renderingFinished(options);
+                return;
+            }
+
+            this.setLoading(false);
 
             const settings = this.formattingSettings;
             const measureColumns = dataView?.categorical?.values;
@@ -138,6 +148,21 @@ export class Visual implements IVisual {
             this.events.renderingFinished(options);
         } catch (error) {
             this.events.renderingFailed(options, String(error));
+        }
+    }
+
+    // Landing page: keep the styled card visible while Power BI is still loading data.
+    private renderLoadingState(dataView?: powerbi.DataView): void {
+        this.setLoading(true);
+        this.renderStyle(dataView, BADGE_STATES.neutral);
+        this.setText(this.title, "");
+        this.setText(this.subtitle, "");
+        this.setText(this.value, "");
+        this.setText(this.badgeIcon, "");
+        this.setText(this.badgeValue, "");
+        this.setHidden(this.badgeIcon, true);
+        if (this.badge.hasAttribute("aria-label")) {
+            this.badge.removeAttribute("aria-label");
         }
     }
 
@@ -239,6 +264,14 @@ export class Visual implements IVisual {
     private setHidden(element: HTMLElement, hidden: boolean): void {
         if (element.hidden !== hidden) {
             element.hidden = hidden;
+        }
+    }
+
+    private setLoading(loading: boolean): void {
+        this.card.classList.toggle("kpi-loading", loading);
+        const busy = loading ? "true" : "false";
+        if (this.card.getAttribute("aria-busy") !== busy) {
+            this.card.setAttribute("aria-busy", busy);
         }
     }
 

@@ -11,6 +11,8 @@
             "kind": "Measure"
         }
     ],
+    "supportsLandingPage": true,
+    "supportsEmptyDataView": true,
     "objects": {
         "general": {
             "properties": {
