@@ -5,12 +5,13 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.2.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.7.0.pbiviz`
 
 ## Features
 
 - Main measure is formatted with the measure's own Power BI format string (static or dynamic, including display units, decimals, and culture).
 - Blank or null measures render as `-` instead of an empty card.
+- Landing page skeleton: when no fields are bound, each card shows its frame with shimmering placeholder bars instead of a blank area (`supportsLandingPage` + `supportsEmptyDataView`).
 - Delta badge colors itself by sign with no setup: positive shows `▲` on green, negative shows `▼` on red, and zero/blank stays neutral. A toggle switches back to manual colors with optional `fx` conditional formatting.
 - Fully responsive layout: font sizes are capped with CSS container query units (`cqi`), so the card scales with the visual instead of clipping.
 - Format pane built with the modern formatting model (`powerbi-visuals-utils-formattingmodel`), so defaults and property names stay in sync with `capabilities.json`.
@@ -109,6 +110,32 @@ The visual does not control the report container's **Padding** (Format → Gener
 }
 ```
 
+### Ghost canvas background (optional, report layer)
+
+Reports that place many cards on one page (for example a 30-card KPI grid) can look blank while the host runs the page queries. A static ghost grid can hide that gap from the viewer. It is a report-layer aid only: it does not change the visual, the semantic model, or query/render time.
+
+- Requires a PBIP report (PBIR `definition/` folder) and PowerShell.
+- Generate and apply it per page with [`tools/ghost/New-GhostPage.ps1`](tools/ghost/README.md):
+
+```powershell
+pwsh tools/ghost/New-GhostPage.ps1 `
+  -ReportDir "<project>\<name>.Report" `
+  -PageId <pageId> -Name ghost-<page> -IncludeSlicers -Preview
+```
+
+- When the preview looks right, apply it (backs up `page.json`/`report.json`, registers the image in `report.json`, and sets `objects.background` in `page.json`) and reload:
+
+```powershell
+pwsh tools/ghost/New-GhostPage.ps1 `
+  -ReportDir "<project>\<name>.Report" `
+  -PageId <pageId> -Name ghost-<page> -IncludeSlicers -Apply -Reload
+```
+
+- The script reads page size and absolute card/slicer rectangles from PBIR, draws a transparent skeleton PNG, and respects `cardStyle` colors, including per-card accents such as `#D62027`.
+- Scope: one image per page. Regenerate when cards move or are added, when the page size changes, or when card colors change.
+- Limits: `fx`-driven colors are static in the ghost, dark theme/high-contrast does not fit, and the image adds ~50–300 KB per page. It hides the wait; it does not shorten it.
+- Full parameter reference: [`tools/ghost/README.md`](tools/ghost/README.md); agent workflow: `AGENTS.md`.
+
 ## Project structure
 
 ```text
@@ -118,12 +145,14 @@ style/visual.less    CSS custom-property contract, container queries, layout
 capabilities.json    Data roles and formatting object/property definitions
 pbiviz.json          Visual metadata (name, GUID, version, entry point, style)
 assets/icon.png      Visual icon
+tools/ghost/         Optional PBIP ghost canvas background generator (report layer)
 dist/                Packaged .pbiviz output (git-ignored)
 ```
 
 ## Rendering notes
 
 - `update()` always calls `renderingStarted` / `renderingFinished` and reports failures through `renderingFailed`.
+- When `dataView.metadata.columns` is empty (landing page or no data yet), the visual renders skeleton bars and sets `aria-busy="true"`. As soon as columns arrive it renders normally and clears the busy state. A blank measure with columns present still shows `-`.
 - All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
 - `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
 - Dynamic format strings are supported through the `general.formatString` object in `capabilities.json`. Power BI sends the evaluated format per data point in `categorical.values[i].objects[i].general.formatString`; `getFormatString()` prefers it and falls back to `source.format` for static formats.
