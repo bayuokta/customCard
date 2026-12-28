@@ -47,7 +47,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 1. `constructor` creates `.kpi-card > .kpi-accent + .kpi-content > (.kpi-title, .kpi-value-row > (.kpi-value, .kpi-badge > (.kpi-badge-icon, .kpi-badge-value)), .kpi-subtitle)`. The DOM tree never changes afterward.
 2. `update(options)`:
    - reports `renderingStarted`
-   - hydrates settings with `populateFormattingSettingsModel` (only when `dataView.metadata` exists)
+   - hydrates settings with `populateFormattingSettingsModel` only when the update carries renderable data (`metadata.columns` or `categorical.values`) or persisted objects (`metadata.objects` is non-empty); landing/empty updates without objects keep the last known settings so custom colors (e.g. the accent bar) never reset to defaults
    - if `dataView.metadata.columns` is empty (landing page / loading), renders skeletons through `renderLoadingState()`, reports `renderingFinished`, and returns
    - clears the loading state with `setLoading(false)` before the first data render
    - resolves the value column (`roles.value`, then first column) and delta column (`roles.delta`, then first non-value column)
@@ -76,6 +76,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 - **Container queries drive responsiveness.** `.kpi-card` has `container-type: inline-size`; font sizes use `min(var(--x), Ncqi)`. Do not replace them with fixed `px` sizes or remove `min-width: 0` / `overflow: hidden` — that causes clipping or overflow.
 - **Lifecycle events are mandatory.** Keep `renderingStarted` / `renderingFinished` / `renderingFailed` inside `update()`.
 - **Landing page / empty-data state.** `capabilities.json` keeps `supportsLandingPage` and `supportsEmptyDataView` so the visual still renders when no fields are bound. This is **not** a page-load fix: measured in the Power BI service, the first `update()` for bound measures always arrived with data (30/30 cards), never with empty columns, so the constructor skeleton is not visible while the host query runs. Keep the loading branch (`renderLoadingState()`, `aria-busy`, `setLoading(false)`) for the no-data case; do not add complexity expecting it to cover query time.
+- **Never reset formatting on empty updates.** In the service, some updates arrive with `metadata` but no columns/values and no `objects`. Always keep `formattingSettings` unchanged on those updates (hydrate only when renderable data or persisted objects are present); hydrating a fresh model from an object-less update silently reverts every customized color to its default. The accent bar also starts `hidden` in the constructor and is only shown by the first `renderStyle()` pass, so the CSS fallback colour never flashes before formatting is known.
 
 ## Known behaviors (do not "fix" without approval)
 
@@ -86,6 +87,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 - Turning `badge.autoColor` off restores manual badge colors and `fx`; the manual defaults are `#E9EDF2` / `#4A5560`. Changing the auto palette or precedence is a visual behavior change.
 - Main value formatting goes through `getFormatString()`: the per-data-point dynamic format wins, then `column.source.format`. Both feed `valueFormatter.format()`, which uses `formattingService.formatValue` and does **not** apply automatic display units — the format string itself controls K/M/B text.
 - Accent bar width/fill is implemented with `.kpi-accent::after` so it wraps the rounded corner. Keep the pseudo-element in sync with `--card-radius`.
+- `getResolvedColor()` normalizes colour values through `toColorString()` (string, `{ solid: { color } }`, or nested `{ value }`). Keep this guard: setting a CSS custom property to a non-string object produces an invalid value and the accent falls back to the blue CSS default.
 
 ## Performance and loading (measured)
 

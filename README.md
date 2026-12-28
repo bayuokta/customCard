@@ -5,7 +5,7 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.7.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.8.0.pbiviz`
 
 ## Features
 
@@ -153,6 +153,8 @@ dist/                Packaged .pbiviz output (git-ignored)
 
 - `update()` always calls `renderingStarted` / `renderingFinished` and reports failures through `renderingFailed`.
 - When `dataView.metadata.columns` is empty (landing page or no data yet), the visual renders skeleton bars and sets `aria-busy="true"`. As soon as columns arrive it renders normally and clears the busy state. A blank measure with columns present still shows `-`.
+- Empty/landing updates that arrive without persisted `metadata.objects` keep the last known formatting instead of rehydrating defaults, so customized colors such as a per-card accent bar (`#D62027`) do not revert to the default blue in the Power BI service. Updates with data (or with objects) still rehydrate, so **Reset to default** keeps working.
+- The accent bar starts hidden and is revealed by the first `renderStyle()` pass, preventing a flash of the fallback colour before the configured accent is known.
 - All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
 - `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
 - Dynamic format strings are supported through the `general.formatString` object in `capabilities.json`. Power BI sends the evaluated format per data point in `categorical.values[i].objects[i].general.formatString`; `getFormatString()` prefers it and falls back to `source.format` for static formats.

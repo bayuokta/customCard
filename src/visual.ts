@@ -80,6 +80,8 @@ export class Visual implements IVisual {
 
         this.accent = document.createElement("div");
         this.accent.className = "kpi-accent";
+        // Stay hidden until the first style pass knows the configured accent.
+        this.accent.hidden = true;
 
         const content = document.createElement("div");
         content.className = "kpi-content";
@@ -116,7 +118,14 @@ export class Visual implements IVisual {
 
         try {
             const dataView = options.dataViews?.[0];
-            if (dataView?.metadata) {
+            const metadata = dataView?.metadata;
+            const hasRenderableData = !!(metadata?.columns?.length || dataView?.categorical?.values?.length);
+            const hasPersistedObjects = !!metadata?.objects && Object.keys(metadata.objects).length > 0;
+
+            // Rehydrate only when the update carries data or persisted formatting.
+            // Empty/landing updates without objects must keep the last known settings,
+            // otherwise customized colors (e.g. the accent bar) fall back to defaults.
+            if (metadata && (hasRenderableData || hasPersistedObjects)) {
                 this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(
                     VisualFormattingSettingsModel,
                     dataView
@@ -124,7 +133,7 @@ export class Visual implements IVisual {
             }
 
             // Landing page: show the card shell and skeletons until columns arrive.
-            if (!dataView?.metadata?.columns?.length && !dataView?.categorical?.values?.length) {
+            if (!hasRenderableData) {
                 this.renderLoadingState(dataView);
                 this.events.renderingFinished(options);
                 return;
@@ -284,7 +293,7 @@ export class Visual implements IVisual {
     ): string {
         const objects = dataView?.metadata?.objects;
         if (!objects) {
-            return defaultColor;
+            return this.toColorString(defaultColor) ?? defaultColor;
         }
 
         const resolvedColor = dataViewObjects.getCommonValue(
@@ -292,21 +301,23 @@ export class Visual implements IVisual {
             { objectName, propertyName },
             defaultColor
         );
-        if (typeof resolvedColor === "string") {
-            return resolvedColor;
-        }
+        return this.toColorString(resolvedColor) ?? this.toColorString(defaultColor) ?? defaultColor;
+    }
 
-        if (resolvedColor && typeof resolvedColor === "object") {
-            const colorValue = resolvedColor as { value?: unknown; solid?: { color?: unknown } };
-            if (typeof colorValue.solid?.color === "string") {
-                return colorValue.solid.color;
-            }
-            if (typeof colorValue.value === "string") {
-                return colorValue.value;
-            }
+    // Normalize the color shapes the host can return: string, fill, or ThemeColorData.
+    private toColorString(value: unknown): string | undefined {
+        if (typeof value === "string") {
+            return value;
         }
-
-        return defaultColor;
+        if (value && typeof value === "object") {
+            const colorValue = value as { value?: unknown; solid?: { color?: unknown } };
+            const solidColor = this.toColorString(colorValue.solid?.color);
+            if (solidColor) {
+                return solidColor;
+            }
+            return this.toColorString(colorValue.value);
+        }
+        return undefined;
     }
 
     // Dynamic format strings arrive per data point; fall back to the model format.
