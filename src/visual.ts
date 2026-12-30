@@ -147,12 +147,12 @@ export class Visual implements IVisual {
             const deltaColumn = measureColumns?.find(column => column.source.roles?.delta)
                 ?? measureColumns?.find(column => column !== valueColumn);
 
-            const badgeState = this.getBadgeState(deltaColumn);
-            this.renderStyle(dataView, badgeState);
+            const delta = this.getDeltaView(deltaColumn);
+            this.renderStyle(dataView, delta.state);
             this.setText(this.title, settings.textCard.titleText.value || "");
             this.setText(this.subtitle, settings.textCard.subtitleText.value || "");
             this.setText(this.value, this.formatMeasure(valueColumn));
-            this.renderDelta(deltaColumn, badgeState);
+            this.renderDelta(delta.text, delta.state);
 
             this.events.renderingFinished(options);
         } catch (error) {
@@ -233,8 +233,7 @@ export class Visual implements IVisual {
     }
 
     // Render the delta text and sign icon; colors are applied by renderStyle.
-    private renderDelta(column: DataViewValueColumn | undefined, state: BadgeState): void {
-        const text = this.formatMeasure(column);
+    private renderDelta(text: string, state: BadgeState): void {
         this.setText(this.badgeIcon, state.icon);
         this.setHidden(this.badgeIcon, !state.icon);
         this.setText(this.badgeValue, text);
@@ -243,18 +242,26 @@ export class Visual implements IVisual {
         }
     }
 
-    // Automatic badge appearance: sign drives the icon, palette, and neutral border.
-    private getBadgeState(column?: DataViewValueColumn): BadgeState {
+    // Badge state follows the displayed delta: values that format as zero stay neutral,
+    // even when the raw value is a tiny floating-point residue (e.g. "0.00%" from 2.4e-16).
+    private getDeltaView(column?: DataViewValueColumn): { state: BadgeState; text: string } {
         const rawDelta = column?.values?.[0];
         if (rawDelta === null || rawDelta === undefined || rawDelta === "") {
-            return BADGE_STATES.neutral;
+            return { state: BADGE_STATES.neutral, text: "-" };
         }
 
+        const text = this.formatMeasure(column);
         const numericDelta = Number(rawDelta);
-        if (!Number.isFinite(numericDelta) || numericDelta === 0) {
-            return BADGE_STATES.neutral;
+        const displaysZero = !/[1-9]/.test(text);
+        if (!Number.isFinite(numericDelta) || numericDelta === 0 || displaysZero) {
+            const zeroText = displaysZero ? valueFormatter.format(0, this.getFormatString(column)) : text;
+            return { state: BADGE_STATES.neutral, text: zeroText };
         }
-        return numericDelta > 0 ? BADGE_STATES.positive : BADGE_STATES.negative;
+
+        return {
+            state: numericDelta > 0 ? BADGE_STATES.positive : BADGE_STATES.negative,
+            text,
+        };
     }
 
     // Only mutate the DOM when a value actually changes, avoiding needless reflow on resize.

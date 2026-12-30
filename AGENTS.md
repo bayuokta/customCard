@@ -54,8 +54,8 @@ npm run audit:prod         # production dependency audit (must stay at 0)
    - `renderStyle(dataView, badgeState)` → CSS custom properties (auto palette or manual colors)
    - `formatMeasure()` renders each measure with its dynamic format (`column.objects[i].general.formatString`), falling back to `column.source.format`
    - `setText(...)` for title, subtitle, main value
-   - `renderDelta(deltaColumn, badgeState)` → badge icon (`▲` / `▼` / none) + badge text + `aria-label`
-   - `getBadgeState(deltaColumn)` resolves positive / negative / neutral from the raw delta value
+   - `getDeltaView(deltaColumn)` formats the delta once and resolves the badge state from the displayed value (a value that formats as zero is neutral)
+   - `renderDelta(text, badgeState)` → badge icon (`▲` / `▼` / none) + badge text + `aria-label`
    - reports `renderingFinished`, or `renderingFailed` on error
 3. `getFormattingModel()` hides the manual badge color slices while `badge.autoColor` is on, then returns `buildFormattingModel(this.formattingSettings)`.
 
@@ -83,7 +83,7 @@ npm run audit:prod         # production dependency audit (must stay at 0)
 - A blank, `null`, or `undefined` measure renders as `-`.
 - The landing-page skeleton is a no-data state, not a loading indicator for bound measures. In the service the host shows its own three-dot loader until data arrives, then calls `update()` with data (`phase: "data"`); the skeleton set in the constructor is not visible. With no fields bound, the skeleton remains visible.
 - The badge shows `-` when no delta column is bound (the badge is still visible).
-- Badge colors are automatic by default (`badge.autoColor` = `true`). `getBadgeState()` reads the raw delta value: positive → `▲` on `#B9F2B9` with `#12841C` text, negative → `▼` on `#FFC7CE` with `#A3121B` text, zero/blank → no icon, white background, black text, `#D1D5DB` border. In auto mode, saved constant badge colors and `fx` rules are ignored and the color pickers are hidden.
+- Badge colors are automatic by default (`badge.autoColor` = `true`). `getDeltaView()` formats the delta once and decides the state from the displayed text: a value that formats as zero (e.g. `0.00%`, including floating-point residue such as `2.4e-16` from `SUM` over two filter paths) is neutral — no icon, white background, black text, `#D1D5DB` border; blank is neutral `-`. Only a non-zero displayed value uses the raw sign: positive → `▲` on `#B9F2B9` with `#12841C` text, negative → `▼` on `#FFC7CE` with `#A3121B` text. Do not classify the sign from the raw value alone. In auto mode, saved constant badge colors and `fx` rules are ignored and the color pickers are hidden.
 - Turning `badge.autoColor` off restores manual badge colors and `fx`; the manual defaults are `#E9EDF2` / `#4A5560`. Changing the auto palette or precedence is a visual behavior change.
 - Main value formatting goes through `getFormatString()`: the per-data-point dynamic format wins, then `column.source.format`. Both feed `valueFormatter.format()`, which uses `formattingService.formatValue` and does **not** apply automatic display units — the format string itself controls K/M/B text.
 - Accent bar width/fill is implemented with `.kpi-accent::after` so it wraps the rounded corner. Keep the pseudo-element in sync with `--card-radius`.

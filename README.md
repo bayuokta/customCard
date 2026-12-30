@@ -5,7 +5,7 @@ A responsive single-value KPI card for Power BI. It shows a main measure, an opt
 - **GUID:** `customCard2297BE80C5D84FD2A6FDDCEDB943CFB6`
 - **Visual class:** `Visual`
 - **API version:** `5.11.1`
-- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.8.0.pbiviz`
+- **Package:** `dist/customCard2297BE80C5D84FD2A6FDDCEDB943CFB6.1.1.9.0.pbiviz`
 
 ## Features
 
@@ -73,7 +73,7 @@ Both roles are limited to one measure each (`capabilities.json` → `dataViewMap
 | **Text** | Title text / font size / color / family | `titleText` defaults to `Total Sales In (M)` |
 | | Subtitle text / font size / color / family | `subtitleText` defaults to `Amount Sales In` |
 | | Value font size / color / family | Applies to the main measure |
-| **Badge** | Auto color by delta sign | Default on. Green `▲` for positive, red `▼` for negative, neutral white for zero/blank. Hides the color pickers below. |
+| **Badge** | Auto color by delta sign | Default on. Green `▲` for positive, red `▼` for negative, neutral white for zero/blank or any value that formats as zero. Hides the color pickers below. |
 | | Background color, text color | Manual mode only (auto color off). Support `fx` conditional formatting. |
 | | Corner radius, font size, font family, padding | |
 | **Card style** | Background color | |
@@ -158,7 +158,7 @@ dist/                Packaged .pbiviz output (git-ignored)
 - All styles are applied as CSS custom properties on `.kpi-card`; `renderStyle()` is the only method that writes them.
 - `getResolvedColor()` prefers Power BI's `fx`-resolved colors from `dataView.metadata.objects`, then the constant format value, then the code default.
 - Dynamic format strings are supported through the `general.formatString` object in `capabilities.json`. Power BI sends the evaluated format per data point in `categorical.values[i].objects[i].general.formatString`; `getFormatString()` prefers it and falls back to `source.format` for static formats.
-- When **Auto color by delta sign** is on, badge colors and the `▲` / `▼` icon follow the raw delta value, and any saved constant or `fx` badge color is ignored. Turn the toggle off to use the manual color pickers again; their defaults are now neutral (`#E9EDF2` / `#4A5560`).
+- When **Auto color by delta sign** is on, badge colors and the `▲` / `▼` icon follow the displayed delta; saved constant or `fx` badge colors are ignored. A delta that formats as zero (e.g. `0.00%`) is neutral even when the raw value is a tiny floating-point residue, and tiny negative values render as `0.00%` (not `-0.00%`). Turn the toggle off to use the manual color pickers again; their defaults are now neutral (`#E9EDF2` / `#4A5560`).
 - The zero and blank states use a white badge with black text and a `#D1D5DB` inset border, so the badge stays visible on a white card.
 - The badge icon is decorative (`aria-hidden`); the badge's `aria-label` carries the formatted value only.
 
